@@ -123,8 +123,9 @@
       composition: true,
     },
     {
-      fig: "R1", pillar: 5, freq: "weekly", title: "AI token volume, by maker",
-      note: "Not an FSR chart — extension. Weekly token consumption by model maker across Ramp’s 85,000+ customer firms, indexed so 100 = the single busiest maker-week. Mirrors ramp.com/data/ai-index (token volume, by maker).",
+      fig: "R1", pillar: 5, freq: "weekly", type: "bar", wide: true,
+      title: "AI token volume, by maker",
+      note: "Not an FSR chart — extension. Weekly stacked bars of token consumption by model maker across Ramp’s 85,000+ customer firms, indexed so 100 = the single busiest maker-week (Ramp’s own presentation). Mirrors ramp.com/data/ai-index (token volume, by maker).",
       unit: " idx", decimals: 1, transform: "none", live: "snapshot",
       series: [
         { key: "RAMP_TV_1", label: "Maker 1", color: "#d97706" },
@@ -133,13 +134,15 @@
         { key: "RAMP_TV_4", label: "Maker 4", color: "#10b981" },
         { key: "RAMP_TV_5", label: "Maker 5", color: "#ef4444" },
         { key: "RAMP_TV_6", label: "Maker 6", color: "#7c3aed" },
+        { key: "RAMP_TV_OTHER", label: "Other", color: "#cbd5e1", footer: false },
       ],
       source: { label: "Ramp AI Index ↗", url: "https://ramp.com/data/ai-index?metric=token-volume&detail=maker&mode=volume" },
       rampLabels: "RAMP_TV_LABELS",
     },
     {
-      fig: "R2", pillar: 5, freq: "weekly", title: "AI token spend, by maker",
-      note: "Not an FSR chart — extension. Weekly AI spend (token basis) by model maker across Ramp’s customer firms, indexed so 100 = the single busiest maker-week. Mirrors ramp.com/data/ai-index (token spend, by maker).",
+      fig: "R2", pillar: 5, freq: "weekly", type: "bar", wide: true,
+      title: "AI token spend, by maker",
+      note: "Not an FSR chart — extension. Weekly stacked bars of AI spend (token basis) by model maker across Ramp’s customer firms, indexed so 100 = the single busiest maker-week (Ramp’s own presentation). Mirrors ramp.com/data/ai-index (token spend, by maker).",
       unit: " idx", decimals: 1, transform: "none", live: "snapshot",
       series: [
         { key: "RAMP_TS_1", label: "Maker 1", color: "#d97706" },
@@ -148,6 +151,7 @@
         { key: "RAMP_TS_4", label: "Maker 4", color: "#10b981" },
         { key: "RAMP_TS_5", label: "Maker 5", color: "#ef4444" },
         { key: "RAMP_TS_6", label: "Maker 6", color: "#7c3aed" },
+        { key: "RAMP_TS_OTHER", label: "Other", color: "#cbd5e1", footer: false },
       ],
       source: { label: "Ramp AI Index ↗", url: "https://ramp.com/data/ai-index?metric=token-spend&detail=maker&mode=volume" },
       rampLabels: "RAMP_TS_LABELS",
@@ -342,7 +346,7 @@
       badge("b-freq", spec.freq) +
       (spec.proxy ? badge("b-proxy", "PROXY") : "");
     var html =
-      '<article class="card" id="' + id + '">' +
+      '<article class="card' + (spec.wide ? " card-wide" : "") + '" id="' + id + '">' +
         '<div class="card-head">' +
           '<div class="card-title">' +
             '<span class="fig-chip">' + spec.fig + "</span>" +
@@ -379,10 +383,17 @@
     var values = document.querySelector('[data-values="' + spec.fig + '"]');
     if (!plot) return;
 
-    window.renderLineChart(plot, {
-      series: rendered, decimals: spec.decimals, unit: spec.unit,
-      yZero: spec.fig === "1.16", height: 240, tooltip: tooltip,
-    });
+    if (spec.type === "bar") {
+      window.renderBarChart(plot, {
+        series: rendered, decimals: spec.decimals, unit: spec.unit,
+        height: 260, tooltip: tooltip,
+      });
+    } else {
+      window.renderLineChart(plot, {
+        series: rendered, decimals: spec.decimals, unit: spec.unit,
+        yZero: spec.fig === "1.16", height: 240, tooltip: tooltip,
+      });
+    }
 
     var lastDate = "";
     rendered.forEach(function (s) {
@@ -396,7 +407,10 @@
     }).join("");
 
     var freqLabel = spec.freq === "quarterly" ? " / qtr" : " / 30d";
-    values.innerHTML = rendered.map(function (s) {
+    var footerSeries = rendered.filter(function (s, i) {
+      return spec.series[i] && spec.series[i].footer !== false;
+    });
+    values.innerHTML = footerSeries.map(function (s, i) {
       var v = s.points[s.points.length - 1];
       return '<span class="latest"><b>' + fmtVal(v[1], spec.decimals) +
         (spec.unit || "") + "</b> " + s.label + " " +

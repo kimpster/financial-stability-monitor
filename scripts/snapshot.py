@@ -54,7 +54,12 @@ RAMP_TOP_MAKERS = 6
 
 
 def fetch_ramp_makers():
-    """Weekly indexed token volume and spend by maker, top N by latest week."""
+    """Weekly indexed token volume and spend by maker, top N by latest week.
+
+    Ramp's own UI stacks all makers, so the remainder beyond the top N is
+    summed into an Other series, keeping stack heights (total activity
+    index) exact. Dates are keyed by period_end ("week ending ...").
+    """
     data = json.loads(get(RAMP_VOLUMES))
     out = {}
     for metric, prefix in (("token_volume", "RAMP_TV"), ("token_spend", "RAMP_TS")):
@@ -63,15 +68,21 @@ def fetch_ramp_makers():
         latest = max(r["period_start"] for r in rows)
         top = sorted((r for r in rows if r["period_start"] == latest),
                      key=lambda r: -r["metric_value"])[:RAMP_TOP_MAKERS]
+        top_keys = {r["series_key"] for r in top}
         labels = []
         for i, maker in enumerate(top, 1):
-            label = maker["series_label"]
-            labels.append(label)
+            labels.append(maker["series_label"])
             series = sorted(
                 (r for r in rows if r["series_key"] == maker["series_key"]),
                 key=lambda r: r["period_start"])
             out[f"{prefix}_{i}"] = [
-                [r["period_start"], round(r["metric_value"], 4)] for r in series]
+                [r["period_end"], round(r["metric_value"], 4)] for r in series]
+        other = {}
+        for r in rows:
+            if r["series_key"] not in top_keys:
+                other[r["period_end"]] = other.get(r["period_end"], 0) + r["metric_value"]
+        out[f"{prefix}_OTHER"] = [[d, round(v, 4)]
+                                  for d, v in sorted(other.items()) if v > 0]
         out[f"{prefix}_LABELS"] = labels
         if not top or not out[f"{prefix}_1"]:
             raise ValueError(f"no maker rows returned for {metric}")

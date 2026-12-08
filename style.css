@@ -196,6 +196,19 @@ section h2::before {
 }
 .line-chart .last-dot { stroke: #fff; stroke-width: 1.5; }
 
+/* wide cards (stacked-bar charts) span the full grid row */
+.card-wide { grid-column: 1 / -1; }
+
+.bar-chart { display: block; }
+.bar-chart .bar { stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.5; }
+.bar-chart .bar-slot.active { fill: rgba(15, 23, 42, 0.08); }
+.bar-chart .tick-label { font-size: 10.5px; fill: #94a3b8; }
+.bar-chart .grid { stroke: #eef1f5; stroke-width: 1; }
+
+.tt-total { border-top: 1px solid rgba(255, 255, 255, 0.25); margin-top: 3px;
+            padding-top: 3px; }
+.tt-total .tt-label { color: #f1f5f9; font-weight: 600; }
+
 .composition {
   margin-top: 6px;
   font-size: 12px;

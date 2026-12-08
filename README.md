@@ -94,14 +94,17 @@ Ramp's data covers its 85,000+ customer firms):
 
 | Card | Chart | Endpoint | Grain |
 |------|-------|----------|-------|
-| R1 | AI token volume, by maker (indexed, peak maker-week = 100) | `/data/ai-index/token-data/tokenVolumes` (`token_volume` × `maker`) | weekly |
-| R2 | AI token spend, by maker (indexed, peak maker-week = 100) | `/data/ai-index/token-data/tokenVolumes` (`token_spend` × `maker`) | weekly |
-| R3 | AI token prices, blended ($/M tokens: OpenAI & Anthropic mix, OpenAI, Anthropic) | `/data/ai-index/token-data/tokenPrices` (`all_tokens`) | daily |
+| R1 | AI token volume, by maker — weekly stacked bars, indexed (peak maker-week = 100) | `/data/ai-index/token-data/tokenVolumes` (`token_volume` × `maker`) | weekly |
+| R2 | AI token spend, by maker — weekly stacked bars, indexed (peak maker-week = 100) | `/data/ai-index/token-data/tokenVolumes` (`token_spend` × `maker`) | weekly |
+| R3 | AI token prices, blended ($/M tokens: OpenAI & Anthropic mix, OpenAI, Anthropic) — line chart | `/data/ai-index/token-data/tokenPrices` (`all_tokens`) | daily |
 
 Ramp's endpoints serve no CORS headers, so these charts are fed by the daily
 snapshot layer. The top-6 makers per metric are picked automatically by
 latest-week value (labels travel in `RAMP_TV_LABELS` / `RAMP_TS_LABELS`), so
-the roster updates as the ranking shifts without any code change.
+the roster updates as the ranking shifts without any code change. R1/R2
+mirror Ramp's own presentation — stacked bars over all weekly periods, with
+the remainder beyond the top 6 aggregated into an "Other" segment so stack
+heights (total activity index) match ramp.com exactly.
 
 ## Caveats
 

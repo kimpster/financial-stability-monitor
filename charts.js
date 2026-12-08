@@ -263,4 +263,178 @@
       destroy: teardown,
     };
   };
+
+  /* renderBarChart — stacked bars over time (weekly periods).
+   * Same cfg contract as renderLineChart: series[].points = [[date, value]],
+   * stacked bottom-up in series order; hover highlights the nearest bar and
+   * lists every segment plus the stack total in the shared tooltip.
+   */
+  window.renderBarChart = function (container, cfg) {
+    var resizeTimer = null;
+    var state = { cfg: cfg };
+
+    function teardown() {
+      container.innerHTML = "";
+      if (state.ro) state.ro.disconnect();
+    }
+
+    function render() {
+      var c = state.cfg;
+      teardown();
+      var width = Math.max(300, container.clientWidth || 300);
+      var height = c.height || 240;
+      var W = width - MARGIN.left - MARGIN.right;
+      var H = height - MARGIN.top - MARGIN.bottom;
+
+      // align all series on the union of dates, stacking bottom-up
+      var dates = [];
+      var seen = {};
+      c.series.forEach(function (s) {
+        s.points.forEach(function (p) {
+          if (!seen[p[0]]) { seen[p[0]] = true; dates.push(p[0]); }
+        });
+      });
+      dates.sort();
+      if (!dates.length) { container.innerHTML = ""; return; }
+      var val = {};
+      c.series.forEach(function (s, i) {
+        var m = {};
+        s.points.forEach(function (p) { m[p[0]] = p[1]; });
+        val[i] = m;
+      });
+
+      var totals = dates.map(function (d) {
+        var t = 0;
+        c.series.forEach(function (s, i) { t += val[i][d] || 0; });
+        return t;
+      });
+      var vMax = Math.max.apply(null, totals.concat([1]));
+      var ticks = niceTicks(0, vMax, 5);
+      vMax = Math.max(vMax, ticks[ticks.length - 1]);
+
+      var bw = W / dates.length;              // bar slot width
+      function xAt(i) { return MARGIN.left + i * bw; }
+      function y(v) { return MARGIN.top + H - (v / vMax) * H; }
+
+      var svg = svgEl("svg", {
+        viewBox: "0 0 " + width + " " + height,
+        width: width, height: height,
+        class: "bar-chart",
+        role: "img",
+      });
+      container.appendChild(svg);
+
+      ticks.forEach(function (v) {
+        var yy = y(v);
+        svg.appendChild(svgEl("line", {
+          x1: MARGIN.left, x2: MARGIN.left + W, y1: yy, y2: yy,
+          class: "grid",
+        }));
+        var lbl = svgEl("text", {
+          x: MARGIN.left - 8, y: yy + 4, class: "tick-label",
+          "text-anchor": "end",
+        });
+        lbl.textContent = fmtValue(v, c.decimals);
+        svg.appendChild(lbl);
+      });
+
+      var spanYears = (new Date(dates[dates.length - 1]) - new Date(dates[0]))
+        / (365.25 * 864e5);
+      var xTickCount = Math.max(2, Math.min(7, Math.floor(W / 90)));
+      var seenX = {};
+      for (var t = 0; t <= xTickCount; t++) {
+        var idx = Math.round((dates.length - 1) * t / xTickCount);
+        var iso = dates[idx];
+        var label = fmtTickDate(iso, spanYears);
+        if (seenX[label]) continue;
+        seenX[label] = true;
+        var xt = svgEl("text", {
+          x: xAt(idx) + bw / 2, y: MARGIN.top + H + 17, class: "tick-label",
+          "text-anchor": "middle",
+        });
+        xt.textContent = label;
+        svg.appendChild(xt);
+      }
+
+      // stacked segments
+      var hoverRects = [];
+      dates.forEach(function (d, i) {
+        var base = 0;
+        c.series.forEach(function (s, si) {
+          var v = val[si][d];
+          if (!v) return;
+          var rect = svgEl("rect", {
+            x: xAt(i) + 0.5, y: y(base + v),
+            width: Math.max(1, bw - 1), height: Math.max(0.4, y(base) - y(base + v)),
+            fill: s.color, class: "bar",
+          });
+          svg.appendChild(rect);
+          base += v;
+        });
+        var hr = svgEl("rect", {
+          x: xAt(i), y: MARGIN.top, width: Math.max(1, bw),
+          height: H, fill: "transparent", class: "bar-slot",
+        });
+        svg.appendChild(hr);
+        hoverRects.push(hr);
+      });
+
+      // hover: tooltip with every segment + total for the week
+      function onMove(e) {
+        var rect = svg.getBoundingClientRect();
+        var px = (e.clientX - rect.left) * (width / rect.width);
+        var i = Math.max(0, Math.min(dates.length - 1,
+          Math.floor((px - MARGIN.left) / (bw || 1))));
+        hoverRects.forEach(function (r, ri) {
+          r.setAttribute("class", ri === i ? "bar-slot active" : "bar-slot");
+        });
+        var d = dates[i];
+        var rows = [];
+        c.series.forEach(function (s, si) {
+          var v = val[si][d];
+          if (v === undefined) return;
+          rows.push('<div class="tt-row"><span class="tt-dot" style="background:' +
+            s.color + '"></span><span class="tt-label">' + s.label +
+            '</span><span class="tt-val">' + fmtValue(v, c.decimals) +
+            "</span></div>");
+        });
+        if (!rows.length) return;
+        var total = totals[i];
+        rows.push('<div class="tt-row tt-total"><span class="tt-label">Total' +
+          '</span><span class="tt-val">' + fmtValue(total, c.decimals) +
+          "</span></div>");
+        var tip = c.tooltip;
+        tip.innerHTML = '<div class="tt-date">Week ending ' + fmtFullDate(d) + "</div>" +
+          rows.join("");
+        tip.hidden = false;
+        var tipW = tip.offsetWidth || 160;
+        var left = e.pageX + 14;
+        if (e.clientX + 14 + tipW > window.innerWidth) left = e.pageX - tipW - 14;
+        tip.style.left = left + "px";
+        tip.style.top = (e.pageY - 10) + "px";
+      }
+      function onLeave() {
+        hoverRects.forEach(function (r) { r.setAttribute("class", "bar-slot"); });
+        c.tooltip.hidden = true;
+      }
+      var overlay = svgEl("rect", {
+        x: MARGIN.left, y: MARGIN.top, width: W, height: H, fill: "transparent",
+      });
+      overlay.addEventListener("mousemove", onMove);
+      overlay.addEventListener("mouseleave", onLeave);
+      svg.appendChild(overlay);
+
+      state.ro = new ResizeObserver(function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(render, 120);
+      });
+      state.ro.observe(container);
+    }
+
+    render();
+    return {
+      update: function (newCfg) { state.cfg = newCfg; render(); },
+      destroy: teardown,
+    };
+  };
 })();
