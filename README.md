@@ -86,6 +86,23 @@ Omitted (13): Figs 1.3, 1.5, 1.9, 1.10, 1.11, 1.13, 1.14, 2.9, 2.14, 2.16,
 3.9, 4.7, 4.8 — paid/confidential sources; see `data/derived` catalog in the
 parent project for the full source mapping of all 78 FSR exhibits.
 
+## AI economy extension (Ramp AI Index)
+
+Section 5 extends the FSR mirror with three charts from
+[ramp.com/data/ai-index](https://ramp.com/data/ai-index) (not Fed figures;
+Ramp's data covers its 85,000+ customer firms):
+
+| Card | Chart | Endpoint | Grain |
+|------|-------|----------|-------|
+| R1 | AI token volume, by maker (indexed, peak maker-week = 100) | `/data/ai-index/token-data/tokenVolumes` (`token_volume` × `maker`) | weekly |
+| R2 | AI token spend, by maker (indexed, peak maker-week = 100) | `/data/ai-index/token-data/tokenVolumes` (`token_spend` × `maker`) | weekly |
+| R3 | AI token prices, blended ($/M tokens: OpenAI & Anthropic mix, OpenAI, Anthropic) | `/data/ai-index/token-data/tokenPrices` (`all_tokens`) | daily |
+
+Ramp's endpoints serve no CORS headers, so these charts are fed by the daily
+snapshot layer. The top-6 makers per metric are picked automatically by
+latest-week value (labels travel in `RAMP_TV_LABELS` / `RAMP_TS_LABELS`), so
+the roster updates as the ranking shifts without any code change.
+
 ## Caveats
 
 - **FRED series IDs churn**: ICE BofA series were relaunched Dec 8, 2023

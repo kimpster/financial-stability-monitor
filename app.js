@@ -122,6 +122,47 @@
       source: { label: "DeFiLlama API", url: "https://defillama.com/stablecoins" },
       composition: true,
     },
+    {
+      fig: "R1", pillar: 5, freq: "weekly", title: "AI token volume, by maker",
+      note: "Not an FSR chart — extension. Weekly token consumption by model maker across Ramp’s 85,000+ customer firms, indexed so 100 = the single busiest maker-week. Mirrors ramp.com/data/ai-index (token volume, by maker).",
+      unit: " idx", decimals: 1, transform: "none", live: "snapshot",
+      series: [
+        { key: "RAMP_TV_1", label: "Maker 1", color: "#d97706" },
+        { key: "RAMP_TV_2", label: "Maker 2", color: "#2563eb" },
+        { key: "RAMP_TV_3", label: "Maker 3", color: "#64748b" },
+        { key: "RAMP_TV_4", label: "Maker 4", color: "#10b981" },
+        { key: "RAMP_TV_5", label: "Maker 5", color: "#ef4444" },
+        { key: "RAMP_TV_6", label: "Maker 6", color: "#7c3aed" },
+      ],
+      source: { label: "Ramp AI Index ↗", url: "https://ramp.com/data/ai-index?metric=token-volume&detail=maker&mode=volume" },
+      rampLabels: "RAMP_TV_LABELS",
+    },
+    {
+      fig: "R2", pillar: 5, freq: "weekly", title: "AI token spend, by maker",
+      note: "Not an FSR chart — extension. Weekly AI spend (token basis) by model maker across Ramp’s customer firms, indexed so 100 = the single busiest maker-week. Mirrors ramp.com/data/ai-index (token spend, by maker).",
+      unit: " idx", decimals: 1, transform: "none", live: "snapshot",
+      series: [
+        { key: "RAMP_TS_1", label: "Maker 1", color: "#d97706" },
+        { key: "RAMP_TS_2", label: "Maker 2", color: "#2563eb" },
+        { key: "RAMP_TS_3", label: "Maker 3", color: "#64748b" },
+        { key: "RAMP_TS_4", label: "Maker 4", color: "#10b981" },
+        { key: "RAMP_TS_5", label: "Maker 5", color: "#ef4444" },
+        { key: "RAMP_TS_6", label: "Maker 6", color: "#7c3aed" },
+      ],
+      source: { label: "Ramp AI Index ↗", url: "https://ramp.com/data/ai-index?metric=token-spend&detail=maker&mode=volume" },
+      rampLabels: "RAMP_TS_LABELS",
+    },
+    {
+      fig: "R3", pillar: 5, freq: "daily", title: "AI token prices (blended)",
+      note: "Not an FSR chart — extension. Price per million tokens across Ramp’s customer base, all token types blended: the Ramp “OpenAI & Anthropic” mix alongside each maker. Daily; mirrors ramp.com/data/ai-index (token prices, blended).",
+      unit: " $/Mtok", decimals: 2, transform: "none", live: "snapshot",
+      series: [
+        { key: "RAMP_PRICE_BLEND", label: "OpenAI & Anthropic blend", color: "#4338ca" },
+        { key: "RAMP_PRICE_OPENAI", label: "OpenAI", color: "#0ea5e9" },
+        { key: "RAMP_PRICE_ANTHROPIC", label: "Anthropic", color: "#d97706" },
+      ],
+      source: { label: "Ramp AI Index ↗", url: "https://ramp.com/data/ai-index?metric=token-price&detail=blended" },
+    },
   ];
 
   // 13 further monthly-native FSR charts (leveraged-loan spreads, CRE price
@@ -135,6 +176,7 @@
     2: { name: "2 · Borrowing by businesses & households", grid: "grid-2" },
     3: { name: "3 · Leverage in the financial sector", grid: "grid-3" },
     4: { name: "4 · Funding risk", grid: "grid-4" },
+    5: { name: "5 · AI economy — Ramp AI Index (extension)", grid: "grid-5" },
   };
 
   // ------------------------------------------------------------ transforms
@@ -388,12 +430,15 @@
 
   function renderSummary() {
     var el = document.getElementById("summary");
+    var fsr = CHARTS.filter(function (c) { return c.pillar <= 4; }).length;
+    var ramp = CHARTS.length - fsr;
     el.innerHTML =
-      '<span class="chip"><b>' + CHARTS.length + "</b> of <b>" + TOTAL_NATIVE +
+      '<span class="chip"><b>' + fsr + "</b> of <b>" + TOTAL_NATIVE +
       '</b> monthly-native FSR charts reproduced free</span>' +
       '<span class="chip">' + badge("b-live", liveCounts.live + " live") + "</span>" +
       '<span class="chip">' + badge("b-snap", liveCounts.snap + " snapshot-fed") + "</span>" +
       (dataThrough ? '<span class="chip">data through <b>' + dataThrough + "</b></span>" : "") +
+      '<span class="chip">+ <b>' + ramp + "</b> AI Index charts (Ramp)</span>" +
       '<span class="chip">FSR data close: <b>Oct 28, 2026</b></span>';
   }
 
@@ -421,6 +466,16 @@
             .map(function (c) { return chartCard(c, "snap", ""); }).join("");
           if (!grid.children.length) {
             document.getElementById("p" + p).style.display = "none";
+          }
+        });
+
+        // fill dynamic Ramp maker labels from the snapshot meta arrays
+        CHARTS.forEach(function (spec) {
+          if (spec.rampLabels && Array.isArray(snap.series[spec.rampLabels])) {
+            spec.series.forEach(function (s, i) {
+              var lbl = snap.series[spec.rampLabels][i];
+              if (lbl) s.label = lbl;
+            });
           }
         });
 

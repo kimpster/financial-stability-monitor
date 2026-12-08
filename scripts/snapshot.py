@@ -45,6 +45,56 @@ FRED_SERIES = {
 LLAMA_TOTAL = "https://stablecoins.llama.fi/stablecoincharts/all"
 LLAMA_CURRENT = "https://stablecoins.llama.fi/stablecoins?includePrices=false"
 
+# Ramp AI Index (https://ramp.com/data/ai-index) — weekly token volume/spend
+# by maker (indexed, 100 = single busiest maker-week per metric) and daily
+# blended price per million tokens. The version query param is optional.
+RAMP_VOLUMES = "https://ramp.com/data/ai-index/token-data/tokenVolumes"
+RAMP_PRICES = "https://ramp.com/data/ai-index/token-data/tokenPrices"
+RAMP_TOP_MAKERS = 6
+
+
+def fetch_ramp_makers():
+    """Weekly indexed token volume and spend by maker, top N by latest week."""
+    data = json.loads(get(RAMP_VOLUMES))
+    out = {}
+    for metric, prefix in (("token_volume", "RAMP_TV"), ("token_spend", "RAMP_TS")):
+        rows = [r for r in data if r["metric_key"] == metric
+                and r["dimension_type"] == "maker"]
+        latest = max(r["period_start"] for r in rows)
+        top = sorted((r for r in rows if r["period_start"] == latest),
+                     key=lambda r: -r["metric_value"])[:RAMP_TOP_MAKERS]
+        labels = []
+        for i, maker in enumerate(top, 1):
+            label = maker["series_label"]
+            labels.append(label)
+            series = sorted(
+                (r for r in rows if r["series_key"] == maker["series_key"]),
+                key=lambda r: r["period_start"])
+            out[f"{prefix}_{i}"] = [
+                [r["period_start"], round(r["metric_value"], 4)] for r in series]
+        out[f"{prefix}_LABELS"] = labels
+        if not top or not out[f"{prefix}_1"]:
+            raise ValueError(f"no maker rows returned for {metric}")
+    return out
+
+
+def fetch_ramp_prices():
+    """Daily price per million tokens (all_tokens = Ramp's 'blended' view)."""
+    data = json.loads(get(RAMP_PRICES))
+    names = {"blend": "RAMP_PRICE_BLEND", "openai": "RAMP_PRICE_OPENAI",
+             "anthropic": "RAMP_PRICE_ANTHROPIC"}
+    out = {}
+    for series_key, out_key in names.items():
+        rows = sorted(
+            (r for r in data if r["series_key"] == series_key
+             and r["token_type"] == "all_tokens"),
+            key=lambda r: r["usage_date"])
+        if not rows:
+            raise ValueError(f"no price rows returned for {series_key}")
+        out[out_key] = [[r["usage_date"], round(r["price_per_million"], 4)]
+                        for r in rows]
+    return out
+
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -123,6 +173,14 @@ def main():
     composition = fetch_llama_composition()
     print(f"  stablecoin total: ${composition['total_billions']}B "
           f"(top: {', '.join(a['symbol'] for a in composition['top'])})")
+
+    ramp = fetch_ramp_makers()
+    series.update(ramp)
+    print(f"  {'RAMP makers':<16} {ramp['RAMP_TV_LABELS']}")
+    ramp_prices = fetch_ramp_prices()
+    series.update(ramp_prices)
+    print(f"  {'RAMP prices':<16} {len(ramp_prices['RAMP_PRICE_BLEND']):>6} obs  "
+          f"through {ramp_prices['RAMP_PRICE_BLEND'][-1][0]}")
 
     snap = {
         "fetched": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
