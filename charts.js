@@ -232,12 +232,16 @@
         tip.innerHTML = '<div class="tt-date">' + fmtFullDate(iso) + "</div>" +
                         rows.join("");
         tip.hidden = false;
-        var wrap = container.parentElement.getBoundingClientRect();
+        // #tooltip sits at body level, so its containing block is the
+        // document — position with page coordinates, flipping at the
+        // right edge of the viewport.
         var tipW = tip.offsetWidth || 160;
-        var left = e.clientX - wrap.left + 14;
-        if (left + tipW > wrap.width) left = e.clientX - wrap.left - tipW - 14;
+        var left = e.pageX + 14;
+        if (e.clientX + 14 + tipW > window.innerWidth) {
+          left = e.pageX - tipW - 14;
+        }
         tip.style.left = left + "px";
-        tip.style.top = (e.clientY - wrap.top - 10) + "px";
+        tip.style.top = (e.pageY - 10) + "px";
       });
       overlay.addEventListener("mouseleave", function () {
         cross.setAttribute("visibility", "hidden");

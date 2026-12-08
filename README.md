@@ -14,10 +14,11 @@ and **13 subscription-locked**:
 - **10 live chart cards** — Treasury yields, ACM term premium, S&P 500, VIX,
   ICE BofA corporate yields & OAS spreads, house-price growth, price-to-rent
   ratio, money market fund assets, stablecoin market cap.
-- **13 locked cards** — shown with their Fed-cited sources and the reason no
-  free equivalent exists (PitchBook/LCD leveraged-loan data, MSCI RCA CRE
-  prices, ICE McDash/Experian loan-level data, LSEG IBES estimates, tick-level
-  microstructure, confidential Reg VV filings…).
+- **13 charts omitted** — the remaining monthly-native FSR figures
+  (PitchBook/LCD leveraged-loan data, MSCI RCA CRE prices, ICE McDash and
+  Experian loan-level data, LSEG IBES estimates, tick-level microstructure,
+  confidential Reg VV filings, ICI tables) need paid or confidential sources
+  and are not shown.
 
 ## How it works (no backend)
 
@@ -35,7 +36,7 @@ Two data layers, freshest wins:
 
 Badges on each card tell you which layer you are looking at:
 `LIVE · <date>` (browser fetch), `SNAPSHOT · <date>` (committed file),
-`PROXY` (free substitute for the Fed's paid source), `SUBSCRIPTION` (locked).
+`PROXY` (free substitute for the Fed's paid source).
 
 ## Deploy to GitHub Pages
 
@@ -81,9 +82,9 @@ python3 scripts/snapshot.py     # optional: refresh data/snapshots.json
 | 4.4 | Money market fund assets | FRED `MMMFFAQ027S` (Z.1) — quarterly proxy | quarterly |
 | 4.5 | Stablecoin market cap | DeFiLlama API (live in browser) | daily |
 
-Locked (13): Figs 1.3, 1.5, 1.9, 1.10, 1.11, 1.13, 1.14, 2.9, 2.14, 2.16,
-3.9, 4.7, 4.8 — see the cards or `data/derived` catalog in the parent project
-for the full source mapping of all 78 FSR exhibits.
+Omitted (13): Figs 1.3, 1.5, 1.9, 1.10, 1.11, 1.13, 1.14, 2.9, 2.14, 2.16,
+3.9, 4.7, 4.8 — paid/confidential sources; see `data/derived` catalog in the
+parent project for the full source mapping of all 78 FSR exhibits.
 
 ## Caveats
 

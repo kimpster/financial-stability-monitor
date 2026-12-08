@@ -13,7 +13,6 @@
 (function () {
   "use strict";
 
-  var FSR_PDF = "https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf";
   var FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=";
   var LLAMA_TOTAL = "https://stablecoins.llama.fi/stablecoincharts/all";
   var SNAPSHOT_URL = "data/snapshots.json";
@@ -125,36 +124,11 @@
     },
   ];
 
-  // Monthly-native FSR charts that cannot be reproduced without paid or
-  // confidential data — shown as locked cards so the full panel is visible.
-  var LOCKED = [
-    { fig: "1.3", pillar: 1, title: "Interest rate volatility", source: "ICAP (swaption quotes); Barclays/S&P Global",
-      why: "Implied volatility on the 10-year swap rate, derived from swaptions — no free public series." },
-    { fig: "1.5", pillar: 1, title: "Equity premium estimate", source: "LSEG IBES forward earnings; Treasury data",
-      why: "Aggregate forward earnings-to-price minus expected real Treasury yield; forward EPS aggregates are subscription-only." },
-    { fig: "1.9", pillar: 1, title: "Excess bond premium", source: "Fed staff calculations (Gilchrist–Zakrajšek)",
-      why: "Methodology is published, but inputs are partly proprietary — no maintained free feed of the series." },
-    { fig: "1.10", pillar: 1, title: "Leveraged loan spreads", source: "PitchBook, Leveraged Commentary & Data",
-      why: "Secondary-market discounted spreads — subscription only." },
-    { fig: "1.11", pillar: 1, title: "Treasury market price impact", source: "Repo Inter Dealer Broker Community",
-      why: "Tick-level price impact of $100m trade imbalances — proprietary market data." },
-    { fig: "1.13", pillar: 1, title: "Inflation-adjusted CRE prices", source: "MSCI Real Capital Analytics; BLS",
-      why: "Commercial property price index — no free equivalent (CoStar, Green Street also paid)." },
-    { fig: "1.14", pillar: 1, title: "CRE income relative to prices", source: "MSCI Real Capital Analytics",
-      why: "Property income (cap-rate) series — subscription only." },
-    { fig: "2.9", pillar: 2, title: "Realized default rate on leveraged loans", source: "PitchBook, Leveraged Commentary & Data",
-      why: "Subscription only." },
-    { fig: "2.14", pillar: 2, title: "Share of mortgages with negative equity", source: "ICE McDash; Equifax",
-      why: "Requires loan-level mortgage data — proprietary." },
-    { fig: "2.16", pillar: 2, title: "Average maturity of used-car loans", source: "Experian Velocity",
-      why: "Loan-level auto data — subscription only." },
-    { fig: "3.9", pillar: 3, title: "Broker-dealer trading profits, by business line", source: "Fed Reg VV filings",
-      why: "Collected from confidential Regulation VV filings; the public Z.1 has only sector aggregates." },
-    { fig: "4.7", pillar: 4, title: "Bank loan & high-yield fund assets", source: "Investment Company Institute",
-      why: "ICI publishes free monthly tables but no public API — wire manually via snapshots if needed." },
-    { fig: "4.8", pillar: 4, title: "Net flows to bond & bank loan funds", source: "Investment Company Institute",
-      why: "Same as above — no public API." },
-  ];
+  // 13 further monthly-native FSR charts (leveraged-loan spreads, CRE price
+  // indexes, loan-level consumer data, IBES estimates, tick-level
+  // microstructure, Reg VV filings, ICI tables) need paid or confidential
+  // sources and are omitted from this dashboard.
+  var TOTAL_NATIVE = 23;
 
   var PILLARS = {
     1: { name: "1 · Asset valuations", grid: "grid-1" },
@@ -293,7 +267,7 @@
 
   // ---------------------------------------------------------------- render
   var tooltip = null;
-  var liveCounts = { live: 0, snap: 0, locked: LOCKED.length };
+  var liveCounts = { live: 0, snap: 0 };
   var dataThrough = "";
 
   function fmtVal(v, dec) { return v.toFixed(dec); }
@@ -349,31 +323,6 @@
         "</footer>" +
       "</article>";
     return html;
-  }
-
-  function lockedCard(item) {
-    return (
-      '<article class="card locked">' +
-        '<div class="card-head">' +
-          '<div class="card-title">' +
-            '<span class="fig-chip">' + item.fig + "</span>" +
-            "<h3>" + item.title + "</h3>" +
-          "</div>" +
-          '<div class="card-badges">' + badge("b-lock", "SUBSCRIPTION") +
-            badge("b-freq", "monthly") + "</div>" +
-        "</div>" +
-        '<div class="lock-glyph">' +
-          '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">' +
-            '<path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/>' +
-          "</svg>" +
-          "<p>" + item.why + "</p>" +
-        "</div>" +
-        '<footer class="card-foot">' +
-          '<span class="foot-locked">Fed source: ' + item.source + "</span>" +
-          '<a class="src" href="' + FSR_PDF + '" target="_blank" rel="noopener">FSR (Nov 2026) ↗</a>' +
-        "</footer>" +
-      "</article>"
-    );
   }
 
   function renderChart(spec, seriesData, kind, snapMeta) {
@@ -439,13 +388,11 @@
 
   function renderSummary() {
     var el = document.getElementById("summary");
-    var free = CHARTS.length;
     el.innerHTML =
-      '<span class="chip"><b>' + free + "</b> of <b>" + (free + LOCKED.length) +
+      '<span class="chip"><b>' + CHARTS.length + "</b> of <b>" + TOTAL_NATIVE +
       '</b> monthly-native FSR charts reproduced free</span>' +
       '<span class="chip">' + badge("b-live", liveCounts.live + " live") + "</span>" +
       '<span class="chip">' + badge("b-snap", liveCounts.snap + " snapshot-fed") + "</span>" +
-      '<span class="chip">' + badge("b-lock", liveCounts.locked + " subscription-locked") + "</span>" +
       (dataThrough ? '<span class="chip">data through <b>' + dataThrough + "</b></span>" : "") +
       '<span class="chip">FSR data close: <b>Oct 28, 2026</b></span>';
   }
@@ -453,6 +400,10 @@
   // ---------------------------------------------------------------- boot
   function boot() {
     tooltip = document.getElementById("tooltip");
+    // the tooltip is positioned in document coordinates; hide it on scroll
+    // so it never sits detached from the cursor mid-page
+    window.addEventListener("scroll", function () { tooltip.hidden = true; },
+                            { passive: true });
     var loading =
       '<article class="card"><p class="card-note">Loading data…</p></article>';
     Object.keys(PILLARS).forEach(function (p) {
@@ -463,14 +414,14 @@
       .then(function (r) { return r.json(); })
       .catch(function () { throw new Error("snapshot load failed"); })
       .then(function (snap) {
-        // build grids: live charts and locked cards per pillar
+        // build grids; hide pillars with no reproducible charts
         Object.keys(PILLARS).forEach(function (p) {
           var grid = document.getElementById(PILLARS[p].grid);
-          var html = CHARTS.filter(function (c) { return c.pillar === +p; })
+          grid.innerHTML = CHARTS.filter(function (c) { return c.pillar === +p; })
             .map(function (c) { return chartCard(c, "snap", ""); }).join("");
-          html += LOCKED.filter(function (c) { return c.pillar === +p; })
-            .map(lockedCard).join("");
-          grid.innerHTML = html;
+          if (!grid.children.length) {
+            document.getElementById("p" + p).style.display = "none";
+          }
         });
 
         // render from snapshot data
