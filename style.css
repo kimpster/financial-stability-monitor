@@ -1,0 +1,299 @@
+/* style.css — Financial Stability Monitor */
+
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --ink: #1a202c;
+  --muted: #64748b;
+  --line: #e2e5ea;
+  --navy: #0f172a;
+  --blue: #2563eb;
+  --green: #16a34a;
+  --amber: #b45309;
+  --red: #dc2626;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+}
+
+.wrap {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+/* ---------- header ---------- */
+header {
+  background: var(--navy);
+  color: #f1f5f9;
+  padding: 30px 0 22px;
+}
+header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+header .sub {
+  margin: 0 0 16px;
+  max-width: 880px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+header .sub em { color: #e2e8f0; }
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+}
+.chip .badge { margin: 0; }
+
+/* ---------- sections ---------- */
+main { padding: 26px 0 10px; }
+
+section h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #334155;
+  margin: 30px 0 14px;
+}
+section h2::before {
+  content: "";
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+  gap: 18px;
+}
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 16px 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.card-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.fig-chip {
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #eef2f7;
+  border: 1px solid #dbe2ea;
+  color: #475569;
+  border-radius: 6px;
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+
+.card-badges {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.badge {
+  font: 600 10.5px/1.4 -apple-system, "Segoe UI", sans-serif;
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.b-live   { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+.b-snap   { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+.b-lock   { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
+.b-freq   { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0;
+            text-transform: uppercase; }
+.b-proxy  { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+.card-note {
+  margin: 8px 0 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.chart-wrap { position: relative; }
+
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 2px 0 4px;
+  font-size: 12px;
+  color: #475569;
+}
+.lg-item { display: inline-flex; align-items: center; gap: 6px; }
+.lg-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  display: inline-block;
+}
+
+.chart { width: 100%; }
+
+.line-chart { display: block; }
+.line-chart .grid { stroke: #eef1f5; stroke-width: 1; }
+.line-chart .grid-x { stroke: #f3f5f8; }
+.line-chart .tick-label {
+  font-size: 10.5px; fill: #94a3b8;
+}
+.line-chart .line {
+  fill: none; stroke-width: 2; stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.line-chart .crosshair {
+  stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3;
+}
+.line-chart .last-dot { stroke: #fff; stroke-width: 1.5; }
+
+.composition {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid #f1f4f8;
+}
+.foot-values {
+  font-size: 12px;
+  color: #475569;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.latest b { font-size: 13px; }
+.asof { color: #94a3b8; }
+.delta.up { color: var(--red); }
+.delta.down { color: var(--green); }
+.delta.flat { color: #94a3b8; }
+.src {
+  font-size: 12px;
+  color: var(--blue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.src:hover { text-decoration: underline; }
+
+/* note: for yield/spread charts rising is risk-off red; per-card direction
+   meaning varies, keep neutral arrows with contextual colors */
+
+/* ---------- locked cards ---------- */
+.card.locked {
+  background: #fafbfc;
+  border-style: dashed;
+  box-shadow: none;
+}
+.lock-glyph {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #94a3b8;
+  padding: 10px 0 4px;
+}
+.lock-glyph svg { flex: 0 0 auto; opacity: 0.7; }
+.lock-glyph p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.foot-locked { font-size: 12px; color: #94a3b8; }
+
+/* ---------- tooltip ---------- */
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f1f5f9;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  z-index: 40;
+  min-width: 150px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+}
+.tt-date { color: #cbd5e1; margin-bottom: 3px; font-weight: 600; }
+.tt-row { display: flex; align-items: center; gap: 6px; }
+.tt-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.tt-label { color: #cbd5e1; margin-right: auto; padding-right: 10px; }
+.tt-val { font-weight: 600; }
+
+/* ---------- footer ---------- */
+footer {
+  margin-top: 34px;
+  padding: 20px 0 34px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+footer p { margin: 4px 0; }
+
+.noscript {
+  padding: 20px;
+  text-align: center;
+  color: var(--red);
+}
+
+@media (max-width: 520px) {
+  .grid { grid-template-columns: 1fr; }
+  header h1 { font-size: 21px; }
+}

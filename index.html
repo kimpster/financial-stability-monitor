@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>US Financial Stability Monitor</title>
+  <meta name="description" content="Monthly-view mirror of the Federal Reserve Financial Stability Report's monthly & daily charts, refreshed from free public data. Static GitHub Pages site — no backend.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M7 22 13 14 18 18 25 9' stroke='%2338bdf8' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>US Financial Stability Monitor</h1>
+      <p class="sub">
+        Monthly-view mirror of the Federal Reserve’s
+        <em>Financial Stability Report</em> (November 2026) — the charts that
+        update monthly or faster, refreshed from free public data whenever you
+        open the page. Unofficial and not affiliated with the Fed.
+      </p>
+      <div id="summary" class="summary"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="p1">
+      <h2>1 · Asset valuations</h2>
+      <div class="grid" id="grid-1"></div>
+    </section>
+    <section id="p2">
+      <h2>2 · Borrowing by businesses &amp; households</h2>
+      <div class="grid" id="grid-2"></div>
+    </section>
+    <section id="p3">
+      <h2>3 · Leverage in the financial sector</h2>
+      <div class="grid" id="grid-3"></div>
+    </section>
+    <section id="p4">
+      <h2>4 · Funding risk</h2>
+      <div class="grid" id="grid-4"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>
+        Arrows: red ▲ = rising (heightened vulnerability, FSR-style reading),
+        green ▼ = falling. Charts marked <b>PROXY</b> mirror the Fed’s figure
+        with a documented free substitute; marked <b>SUBSCRIPTION</b> cannot
+        be reproduced without the Fed’s paid/confidential sources.
+      </p>
+      <p>
+        Sources: Federal Reserve statistical releases (H.15, Z.1) via
+        FRED (St. Louis Fed); Cboe; ICE BofA indices; S&amp;P Case-Shiller;
+        BLS; NY Fed ACM; DeFiLlama; ICI. Figures mirror the
+        <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">November 2026 Financial Stability Report</a>.
+      </p>
+      <p>
+        Not investment advice. Verify against the linked sources before
+        relying on any figure.
+      </p>
+    </div>
+  </footer>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <noscript><p class="noscript">This dashboard renders charts with JavaScript.</p></noscript>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

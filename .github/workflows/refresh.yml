@@ -1,0 +1,39 @@
+name: Refresh snapshots
+
+# Commits fresh data/snapshots.json daily so the static site always has a
+# recent fallback layer. This is GitHub's own automation committing static
+# JSON — there is no server to run. Delete this file if you prefer fully
+# manual refreshes (python3 scripts/snapshot.py).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * *" # daily at 12:00 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest public data
+        run: python3 scripts/snapshot.py
+
+      - name: Commit if data changed
+        run: |
+          git config user.name "snapshot-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/snapshots.json
+          if git diff --cached --quiet; then
+            echo "No snapshot changes."
+          else
+            git commit -m "data: refresh snapshots ($(date -u +%Y-%m-%d))"
+            git push
+          fi
